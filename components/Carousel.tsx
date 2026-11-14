@@ -62,7 +62,10 @@ export default function Carousel({
           ref={trackRef}
           onScroll={handleScroll}
           tabIndex={0}
-          className="flex snap-x snap-mandatory overflow-x-auto rounded-2xl border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Galeria de imagens"
+          className="flex snap-x snap-mandatory overflow-x-auto rounded-2xl border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus:outline-none focus-visible:ring-1 focus-visible:ring-[#4DA3F0]"
           style={{ backgroundColor: '#10131A', borderColor: '#232833' }}
         >
           {slides.map((slide, index) => (

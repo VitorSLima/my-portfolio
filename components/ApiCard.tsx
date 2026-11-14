@@ -36,6 +36,7 @@ export default function ApiCard() {
           alt={NAME}
           width={60}
           height={60}
+          priority
           className="h-[60px] w-[60px] rounded-full object-cover"
         />
         <div>
