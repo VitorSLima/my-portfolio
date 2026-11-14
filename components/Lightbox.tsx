@@ -36,6 +36,7 @@ export default function Lightbox({
   closeLabel,
 }: LightboxProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const touchStartX = useRef<number | null>(null);
   const isOpen = index !== null;
 
   // Abre e fecha o <dialog> nativo (cuida de foco, Esc e camada acima da página)
@@ -60,6 +61,23 @@ export default function Lightbox({
     onIndexChange((index + delta + slides.length) % slides.length);
   };
 
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const diff = e.changedTouches[0].clientX - touchStartX.current;
+    if (Math.abs(diff) > 50) {
+      if (diff > 0) {
+        go(-1);
+      } else {
+        go(1);
+      }
+    }
+    touchStartX.current = null;
+  };
+
   return (
     <dialog
       ref={dialogRef}
@@ -73,6 +91,8 @@ export default function Lightbox({
       {slide && (
         <div
           className="flex h-full w-full flex-col items-center justify-center gap-4 p-4 sm:p-8"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
           onClick={(e) => {
             // Clique fora da imagem e dos botões fecha
             if (e.target === e.currentTarget) onClose();
