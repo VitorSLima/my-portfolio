@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import ProjectDetail from "@/components/ProjectDetail";
 import { getProject, projects } from "@/lib/data";
@@ -46,6 +47,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       <main id="main-content" className="pb-20 pt-28">
         <ProjectDetail slug={project.slug} />
       </main>
+      <Footer />
     </div>
   );
 }
