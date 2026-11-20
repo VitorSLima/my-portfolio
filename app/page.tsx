@@ -247,6 +247,7 @@ export default function Home() {
                         href={social.href}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label={`${social.label} (link externo)`}
                         className={linkClass}
                         style={{ color: '#F2F4F8', borderColor: '#2A3040' }}
                       >

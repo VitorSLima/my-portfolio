@@ -135,6 +135,7 @@ export default function ProjectShowcase() {
                     href={project.url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`${t.project.viewSite} (${text.title})`}
                     className="rounded-lg px-5 py-3 transition-opacity hover:opacity-90"
                     style={{ backgroundColor: '#4DA3F0', color: '#06121F' }}
                   >
@@ -145,6 +146,7 @@ export default function ProjectShowcase() {
                       href={project.repo}
                       target="_blank"
                       rel="noopener noreferrer"
+                      aria-label={`${t.project.viewRepo} (${text.title})`}
                       className="border-b pb-0.5 transition-colors hover:!border-[#4DA3F0] hover:!text-[#4DA3F0]"
                       style={{ color: '#F2F4F8', borderColor: '#2A3040' }}
                     >
