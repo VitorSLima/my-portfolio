@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Check, Copy } from "lucide-react";
 
 import ApiCard from "@/components/ApiCard";
 import Container from "@/components/Container";
@@ -35,8 +36,19 @@ function SectionHeading({ label, title }: { label: string; title: string }) {
 
 export default function Home() {
   const { t, locale } = useLanguage();
+  const [copied, setCopied] = useState(false);
   const resume = cv[locale];
   const links = socials.filter((social) => social.label !== "E-mail");
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // fallback
+    }
+  };
 
   return (
     <div className="relative min-h-screen" style={{ backgroundColor: '#0A0C11' }}>
@@ -225,13 +237,34 @@ export default function Home() {
                     {t.contact.title}
                     <span style={{ color: '#4DA3F0' }}>.</span>
                   </h2>
-                  <a
-                    href={`mailto:${EMAIL}`}
-                    className={`${linkClass} mt-10 inline-block text-xl font-semibold sm:text-3xl`}
-                    style={{ color: '#F2F4F8', borderColor: '#2A3040' }}
-                  >
-                    {EMAIL}
-                  </a>
+                  <div className="mt-10 flex flex-wrap items-center gap-3">
+                    <a
+                      href={`mailto:${EMAIL}`}
+                      className={`${linkClass} inline-block text-xl font-semibold sm:text-3xl`}
+                      style={{ color: '#F2F4F8', borderColor: '#2A3040' }}
+                    >
+                      {EMAIL}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      aria-label={copied ? "E-mail copiado!" : "Copiar e-mail"}
+                      className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all hover:!border-[#4DA3F0] hover:!text-[#4DA3F0] focus-visible:ring-1 focus-visible:ring-[#4DA3F0]"
+                      style={{ borderColor: '#2A3040', color: copied ? '#4ADE80' : '#8B93A7', backgroundColor: '#141821' }}
+                    >
+                      {copied ? (
+                        <>
+                          <Check size={14} className="text-[#4ADE80]" aria-hidden="true" />
+                          <span className="text-[#4ADE80]">Copiado</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={14} aria-hidden="true" />
+                          <span>Copiar</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                   <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4 text-base font-semibold">
                     <a
                       href={resume.href}
