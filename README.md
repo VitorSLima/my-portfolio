@@ -19,9 +19,11 @@ This portfolio serves as my professional showcase, highlighting personal project
 - Responsive design optimized for all devices
 - Dark theme with modern UI/UX
 - Bilingual support (English/Portuguese) with accessible language switcher
-- Interactive project showcase with tabbed carousel and preview frames
+- Interactive project showcase with tabbed carousel, swipe gesture support, and preview frames
+- Custom 404 page with consistent theme styling and easy navigation
 - Accessible UI components with semantic markup, ARIA enhancements, and skip-to-content navigation
-- SEO-ready architecture with dynamic `sitemap.ts`, `robots.ts`, OpenGraph and JSON-LD structured data
+- SEO-ready architecture with dynamic `sitemap.ts`, `robots.ts`, per-project OpenGraph and JSON-LD structured data
+- Quick email clipboard copy action with real-time feedback
 - Progressive Web App (PWA) manifest and themed viewport metadata
 - Smooth scroll navigation with reduced-motion preferences support
 - Optimized images with Next.js Image component
@@ -82,9 +84,11 @@ Este portfólio serve como minha vitrine profissional, destacando projetos pesso
 - Design responsivo otimizado para todos os dispositivos
 - Tema escuro com UI/UX moderna
 - Suporte bilíngue (Inglês/Português) com seletor de idioma acessível
-- Vitrine interativa de projetos com carrossel em abas e molduras de preview
+- Vitrine interativa de projetos com carrossel em abas, suporte a gestos de toque (swipe) e molduras de preview
+- Página de erro 404 personalizada alinhada ao estilo visual e navegação de retorno
 - Componentes acessíveis com marcação semântica, aprimoramentos ARIA e link para pular para o conteúdo
-- Arquitetura preparada para SEO com `sitemap.ts`, `robots.ts`, OpenGraph dinâmico e dados estruturados JSON-LD
+- Arquitetura preparada para SEO com `sitemap.ts`, `robots.ts`, OpenGraph dinâmico por projeto e dados estruturados JSON-LD
+- Ação rápida de cópia de e-mail para a área de transferência com feedback em tempo real
 - Manifesto para Progressive Web App (PWA) e metadados de viewport temáticos
 - Navegação com scroll suave respeitando preferências de movimento reduzido
 - Imagens otimizadas com componente Next.js Image
