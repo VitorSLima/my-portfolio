@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Schibsted_Grotesk } from "next/font/google";
 import { LanguageProvider } from "@/lib/LanguageContext";
+import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
 // Fonte para títulos e texto
@@ -20,9 +21,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 // Base das URLs absolutas (ex.: imagem de prévia). Na Vercel usa o domínio de produção.
-const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : "http://localhost:3000";
+const siteUrl = siteConfig.metadataBaseUrl;
 
 export const viewport: Viewport = {
   themeColor: "#0A0C11",
@@ -82,14 +81,11 @@ const jsonLd = {
     {
       "@type": "Person",
       "@id": `${siteUrl}/#person`,
-      name: "Vitor Lima",
-      jobTitle: "Software Engineer",
-      email: "mailto:dev.vitorlima@gmail.com",
+      name: siteConfig.name,
+      jobTitle: siteConfig.role,
+      email: `mailto:${siteConfig.email}`,
       url: siteUrl,
-      sameAs: [
-        "https://www.linkedin.com/in/vitors-lima/",
-        "https://github.com/VitorSLima",
-      ],
+      sameAs: [siteConfig.linkedin, siteConfig.github],
       knowsAbout: [
         "TypeScript",
         "React",

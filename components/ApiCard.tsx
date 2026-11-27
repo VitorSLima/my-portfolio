@@ -3,8 +3,9 @@
 import Image from "next/image";
 
 import { useLanguage } from "@/lib/LanguageContext";
+import { siteConfig } from "@/lib/site";
 
-const NAME = "Vitor dos Santos Lima";
+const NAME = siteConfig.fullName;
 
 const key = "#4DA3F0";
 const str = "#E8C27A";

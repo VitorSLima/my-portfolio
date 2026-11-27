@@ -8,6 +8,7 @@ import {
   Cloud,
 } from "lucide-react";
 import type { ProjectSlug } from "./translations";
+import { siteConfig } from "./site";
 
 type ScreenshotKey = string;
 
@@ -146,17 +147,17 @@ export const cv = {
 export const socials: SocialItem[] = [
   {
     label: "LinkedIn",
-    href: "https://www.linkedin.com/in/vitors-lima/",
+    href: siteConfig.linkedin,
     Icon: Linkedin,
   },
   {
     label: "GitHub",
-    href: "https://github.com/VitorSLima",
+    href: siteConfig.github,
     Icon: Github,
   },
   {
     label: "E-mail",
-    href: "mailto:dev.vitorlima@gmail.com",
+    href: `mailto:${siteConfig.email}`,
     Icon: Mail,
   },
 ];

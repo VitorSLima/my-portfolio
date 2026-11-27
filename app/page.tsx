@@ -14,8 +14,9 @@ import StatCard from "@/components/StatCard";
 import TechMarquee from "@/components/TechMarquee";
 import { cv, socials, techs } from "@/lib/data";
 import { useLanguage } from "@/lib/LanguageContext";
+import { siteConfig } from "@/lib/site";
 
-const EMAIL = "dev.vitorlima@gmail.com";
+const EMAIL = siteConfig.email;
 
 const linkClass =
   "border-b pb-0.5 transition-colors hover:!border-[#4DA3F0] hover:!text-[#4DA3F0]";
