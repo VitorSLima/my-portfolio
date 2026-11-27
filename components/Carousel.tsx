@@ -17,6 +17,7 @@ type CarouselProps = {
   nextLabel: string;
   zoomLabel: string;
   closeLabel: string;
+  galleryLabel: string;
 };
 
 export default function Carousel({
@@ -25,6 +26,7 @@ export default function Carousel({
   nextLabel,
   zoomLabel,
   closeLabel,
+  galleryLabel,
 }: CarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
@@ -64,7 +66,7 @@ export default function Carousel({
           tabIndex={0}
           role="region"
           aria-roledescription="carousel"
-          aria-label="Galeria de imagens"
+          aria-label={galleryLabel}
           className="flex snap-x snap-mandatory overflow-x-auto rounded-2xl border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus:outline-none focus-visible:ring-1 focus-visible:ring-[#4DA3F0]"
           style={{ backgroundColor: '#10131A', borderColor: '#232833' }}
         >

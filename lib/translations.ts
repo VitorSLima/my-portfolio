@@ -12,6 +12,7 @@ export const translations = {
       experience: "Experiência",
       services: "Serviços",
       contact: "Contato",
+      languageSelection: "Seleção de idioma",
     },
     // Metadados da página (título e descrição da aba)
     meta: {
@@ -76,6 +77,11 @@ export const translations = {
       label: "Contato",
       title: "Gostou do meu trabalho? Vamos conversar",
       description: "Entre em contato ou acompanhe as minhas redes sociais!",
+      copyEmail: "Copiar",
+      copiedEmail: "Copiado",
+      copyEmailLabel: "Copiar e-mail",
+      copiedEmailLabel: "E-mail copiado!",
+      externalLink: "link externo",
     },
     // Rodapé
     footer: {
@@ -104,6 +110,7 @@ export const translations = {
       next: "Próxima imagem",
       zoom: "Ampliar imagem",
       close: "Fechar",
+      galleryLabel: "Galeria de imagens",
     },
     // Projects
     projects: {
@@ -198,6 +205,7 @@ export const translations = {
       experience: "Experience",
       services: "Services",
       contact: "Contact",
+      languageSelection: "Language selection",
     },
     // Page metadata (tab title and description)
     meta: {
@@ -262,6 +270,11 @@ export const translations = {
       label: "Contact",
       title: "Liked my work? Let's talk",
       description: "Get in touch or follow my social media!",
+      copyEmail: "Copy",
+      copiedEmail: "Copied",
+      copyEmailLabel: "Copy email",
+      copiedEmailLabel: "Email copied!",
+      externalLink: "external link",
     },
     // Footer
     footer: {
@@ -290,6 +303,7 @@ export const translations = {
       next: "Next image",
       zoom: "Enlarge image",
       close: "Close",
+      galleryLabel: "Image gallery",
     },
     // Projects
     projects: {
@@ -394,6 +408,7 @@ export type Translations = {
     experience: string;
     services: string;
     contact: string;
+    languageSelection: string;
   };
   meta: {
     title: string;
@@ -436,6 +451,11 @@ export type Translations = {
     label: string;
     title: string;
     description: string;
+    copyEmail: string;
+    copiedEmail: string;
+    copyEmailLabel: string;
+    copiedEmailLabel: string;
+    externalLink: string;
   };
   cv: {
     download: string;
@@ -457,6 +477,7 @@ export type Translations = {
     next: string;
     zoom: string;
     close: string;
+    galleryLabel: string;
   };
   projects: Record<ProjectSlug, ProjectText>;
 };

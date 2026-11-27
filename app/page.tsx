@@ -249,19 +249,19 @@ export default function Home() {
                     <button
                       type="button"
                       onClick={handleCopyEmail}
-                      aria-label={copied ? "E-mail copiado!" : "Copiar e-mail"}
+                      aria-label={copied ? t.contact.copiedEmailLabel : t.contact.copyEmailLabel}
                       className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all hover:!border-[#4DA3F0] hover:!text-[#4DA3F0] focus-visible:ring-1 focus-visible:ring-[#4DA3F0]"
                       style={{ borderColor: '#2A3040', color: copied ? '#4ADE80' : '#8B93A7', backgroundColor: '#141821' }}
                     >
                       {copied ? (
                         <>
                           <Check size={14} className="text-[#4ADE80]" aria-hidden="true" />
-                          <span className="text-[#4ADE80]">Copiado</span>
+                          <span className="text-[#4ADE80]">{t.contact.copiedEmail}</span>
                         </>
                       ) : (
                         <>
                           <Copy size={14} aria-hidden="true" />
-                          <span>Copiar</span>
+                          <span>{t.contact.copyEmail}</span>
                         </>
                       )}
                     </button>
@@ -281,7 +281,7 @@ export default function Home() {
                         href={social.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`${social.label} (link externo)`}
+                        aria-label={`${social.label} (${t.contact.externalLink})`}
                         className={linkClass}
                         style={{ color: '#F2F4F8', borderColor: '#2A3040' }}
                       >

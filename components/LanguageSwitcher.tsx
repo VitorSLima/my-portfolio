@@ -3,12 +3,12 @@
 import { useLanguage } from "@/lib/LanguageContext";
 
 export default function LanguageSwitcher() {
-  const { locale, setLocale } = useLanguage();
+  const { locale, setLocale, t } = useLanguage();
 
   return (
     <div
       role="group"
-      aria-label="Seleção de idioma"
+      aria-label={t.nav.languageSelection}
       className="flex items-center gap-0.5 rounded-lg border px-1 py-0.5 sm:gap-1 sm:px-2 sm:py-1"
       style={{ borderColor: '#232833' }}
     >

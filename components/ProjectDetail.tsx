@@ -61,6 +61,7 @@ export default function ProjectDetail({ slug }: ProjectDetailProps) {
         nextLabel={t.project.next}
         zoomLabel={t.project.zoom}
         closeLabel={t.project.close}
+        galleryLabel={t.project.galleryLabel}
       />
 
       {/* Descrição */}
