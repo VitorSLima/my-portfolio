@@ -13,6 +13,7 @@ export const translations = {
       services: "Serviços",
       contact: "Contato",
       languageSelection: "Seleção de idioma",
+      mainLabel: "Navegação principal",
     },
     // Metadados da página (título e descrição da aba)
     meta: {
@@ -38,6 +39,7 @@ export const translations = {
     work: {
       label: "Meu trabalho",
       title: "Veja os projetos em destaque",
+      projectTabsLabel: "Selecionar projeto",
     },
     // Experience
     experience: {
@@ -214,6 +216,7 @@ export const translations = {
       services: "Services",
       contact: "Contact",
       languageSelection: "Language selection",
+      mainLabel: "Primary navigation",
     },
     // Page metadata (tab title and description)
     meta: {
@@ -239,6 +242,7 @@ export const translations = {
     work: {
       label: "My work",
       title: "See featured projects",
+      projectTabsLabel: "Select project",
     },
     // Experience
     experience: {
@@ -425,6 +429,7 @@ export type Translations = {
     services: string;
     contact: string;
     languageSelection: string;
+    mainLabel: string;
   };
   meta: {
     title: string;
@@ -444,6 +449,7 @@ export type Translations = {
   work: {
     label: string;
     title: string;
+    projectTabsLabel: string;
   };
   experience: {
     label: string;

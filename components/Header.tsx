@@ -57,7 +57,7 @@ export default function Header() {
         >
           Vitor Lima
         </Link>
-        <nav className="flex items-center gap-1 sm:gap-4">
+        <nav aria-label={t.nav.mainLabel} className="flex items-center gap-1 sm:gap-4">
           {links.map((link) => {
             const isActive = pathname === "/" && link.href === `/#${active}`;
             return (

@@ -169,7 +169,7 @@ export default function ProjectShowcase() {
 
       {/* Abas com o nome dos projetos e setas */}
       <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t pt-4" style={{ borderColor: '#1B2029' }}>
-        <div role="group" className="flex flex-wrap gap-x-7 gap-y-1">
+        <div role="group" aria-label={t.work.projectTabsLabel} className="flex flex-wrap gap-x-7 gap-y-1">
           {projects.map((project, index) => (
             <button
               key={project.slug}
