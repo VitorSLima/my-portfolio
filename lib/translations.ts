@@ -88,6 +88,14 @@ export const translations = {
       backToTop: "Voltar ao topo",
       rights: "Vitor dos Santos Lima",
     },
+    // Página 404
+    notFound: {
+      eyebrow: "404 — Não encontrada",
+      title: "Página não encontrada",
+      description:
+        "O link que você acessou não existe ou foi movido. Verifique o endereço ou volte para o início.",
+      backHome: "Voltar ao início",
+    },
     // Currículo
     cv: {
       download: "Baixar CV",
@@ -281,6 +289,14 @@ export const translations = {
       backToTop: "Back to top",
       rights: "Vitor dos Santos Lima",
     },
+    // 404 Page
+    notFound: {
+      eyebrow: "404 — Not Found",
+      title: "Page not found",
+      description:
+        "The link you followed does not exist or has been moved. Check the address or return home.",
+      backHome: "Back to home",
+    },
     // Resume
     cv: {
       download: "Download CV",
@@ -438,6 +454,12 @@ export type Translations = {
   footer: {
     backToTop: string;
     rights: string;
+  };
+  notFound: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    backHome: string;
   };
   services: {
     label: string;
