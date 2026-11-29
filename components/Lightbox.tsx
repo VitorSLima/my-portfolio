@@ -107,9 +107,16 @@ export default function Lightbox({
               className="object-contain"
             />
           </div>
-          <p className="font-maven text-center text-sm" style={{ color: '#B7BDCC' }}>
-            {slide.alt}
-          </p>
+          <div className="flex flex-col items-center gap-1 text-center">
+            <p className="font-maven text-sm" style={{ color: '#B7BDCC' }}>
+              {slide.alt}
+            </p>
+            {index !== null && slides.length > 1 && (
+              <span className="font-inconsolata text-xs" style={{ color: '#8B93A7' }}>
+                {index + 1} / {slides.length}
+              </span>
+            )}
+          </div>
 
           <button
             type="button"

@@ -126,9 +126,16 @@ export default function Carousel({
       </div>
 
       {/* Legenda do slide atual */}
-      <p className="font-maven mt-4 text-center text-sm" style={{ color: '#B7BDCC' }}>
-        {slides[current]?.alt}
-      </p>
+      <div className="mt-4 flex items-center justify-center gap-3 text-center">
+        <p className="font-maven text-sm" style={{ color: '#B7BDCC' }}>
+          {slides[current]?.alt}
+        </p>
+        {slides.length > 1 && (
+          <span className="font-inconsolata shrink-0 text-xs" style={{ color: '#8B93A7' }}>
+            {current + 1} / {slides.length}
+          </span>
+        )}
+      </div>
 
       {/* Indicadores */}
       <div className="mt-3 flex justify-center gap-2">
