@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
 
 import Lightbox from "./Lightbox";
+import { handleCarouselKeyDown } from "@/lib/carousel";
 import { getPreferredScrollBehavior } from "@/lib/motion";
 
 type Slide = {
@@ -36,7 +37,8 @@ export default function Carousel({
   const goTo = (index: number) => {
     const track = trackRef.current;
     if (!track) return;
-    track.scrollTo({ left: index * track.clientWidth, behavior: getPreferredScrollBehavior() });
+    const target = Math.max(0, Math.min(slides.length - 1, index));
+    track.scrollTo({ left: target * track.clientWidth, behavior: getPreferredScrollBehavior() });
   };
 
   // Ao fechar o modal, o carrossel acompanha a imagem que estava aberta
@@ -64,6 +66,7 @@ export default function Carousel({
         <div
           ref={trackRef}
           onScroll={handleScroll}
+          onKeyDown={(e) => handleCarouselKeyDown(e, current, slides.length, goTo)}
           tabIndex={0}
           role="region"
           aria-roledescription="carousel"

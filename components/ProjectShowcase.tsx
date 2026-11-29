@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import TechMarquee from "./TechMarquee";
 import { projects } from "@/lib/data";
 import { useLanguage } from "@/lib/LanguageContext";
+import { handleCarouselKeyDown } from "@/lib/carousel";
 import { getPreferredScrollBehavior } from "@/lib/motion";
 
 export default function ProjectShowcase() {
@@ -34,7 +35,8 @@ export default function ProjectShowcase() {
   const goTo = (index: number) => {
     const track = trackRef.current;
     if (!track) return;
-    track.scrollTo({ left: index * track.clientWidth, behavior: getPreferredScrollBehavior() });
+    const target = Math.max(0, Math.min(projects.length - 1, index));
+    track.scrollTo({ left: target * track.clientWidth, behavior: getPreferredScrollBehavior() });
   };
 
   const arrow =
@@ -46,6 +48,7 @@ export default function ProjectShowcase() {
       <div
         ref={trackRef}
         onScroll={update}
+        onKeyDown={(e) => handleCarouselKeyDown(e, current, projects.length, goTo)}
         tabIndex={0}
         role="region"
         aria-label={t.work.title}
