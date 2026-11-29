@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
 
 import Lightbox from "./Lightbox";
+import { getPreferredScrollBehavior } from "@/lib/motion";
 
 type Slide = {
   src: string;
@@ -35,7 +36,7 @@ export default function Carousel({
   const goTo = (index: number) => {
     const track = trackRef.current;
     if (!track) return;
-    track.scrollTo({ left: index * track.clientWidth, behavior: "smooth" });
+    track.scrollTo({ left: index * track.clientWidth, behavior: getPreferredScrollBehavior() });
   };
 
   // Ao fechar o modal, o carrossel acompanha a imagem que estava aberta

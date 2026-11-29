@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import TechMarquee from "./TechMarquee";
 import { projects } from "@/lib/data";
 import { useLanguage } from "@/lib/LanguageContext";
+import { getPreferredScrollBehavior } from "@/lib/motion";
 
 export default function ProjectShowcase() {
   const { t } = useLanguage();
@@ -33,7 +34,7 @@ export default function ProjectShowcase() {
   const goTo = (index: number) => {
     const track = trackRef.current;
     if (!track) return;
-    track.scrollTo({ left: index * track.clientWidth, behavior: "smooth" });
+    track.scrollTo({ left: index * track.clientWidth, behavior: getPreferredScrollBehavior() });
   };
 
   const arrow =

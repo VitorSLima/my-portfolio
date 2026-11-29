@@ -4,13 +4,14 @@ import { ArrowUp } from "lucide-react";
 
 import Container from "./Container";
 import { useLanguage } from "@/lib/LanguageContext";
+import { getPreferredScrollBehavior } from "@/lib/motion";
 
 export default function Footer() {
   const { t } = useLanguage();
 
   const handleBackToTop = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: getPreferredScrollBehavior() });
   };
 
   return (
