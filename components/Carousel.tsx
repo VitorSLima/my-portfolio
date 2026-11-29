@@ -5,7 +5,7 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
 
 import Lightbox from "./Lightbox";
-import { handleCarouselKeyDown } from "@/lib/carousel";
+import { getScrollSlideIndex, handleCarouselKeyDown } from "@/lib/carousel";
 import { getPreferredScrollBehavior } from "@/lib/motion";
 
 type Slide = {
@@ -51,9 +51,8 @@ export default function Carousel({
   };
 
   const handleScroll = () => {
-    const track = trackRef.current;
-    if (!track) return;
-    setCurrent(Math.round(track.scrollLeft / track.clientWidth));
+    const nextIndex = getScrollSlideIndex(trackRef.current, slides.length);
+    if (nextIndex !== null) setCurrent(nextIndex);
   };
 
   const isFirst = current === 0;

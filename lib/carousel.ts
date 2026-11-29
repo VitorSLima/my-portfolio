@@ -1,5 +1,11 @@
 import type { KeyboardEvent } from "react";
 
+export function getScrollSlideIndex(track: HTMLElement | null, total: number): number | null {
+  if (!track || track.clientWidth === 0 || total <= 0) return null;
+  const raw = Math.round(track.scrollLeft / track.clientWidth);
+  return Math.max(0, Math.min(total - 1, raw));
+}
+
 export function handleCarouselKeyDown(
   e: KeyboardEvent<HTMLElement>,
   current: number,

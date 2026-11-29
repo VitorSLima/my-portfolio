@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import TechMarquee from "./TechMarquee";
 import { projects } from "@/lib/data";
 import { useLanguage } from "@/lib/LanguageContext";
-import { handleCarouselKeyDown } from "@/lib/carousel";
+import { getScrollSlideIndex, handleCarouselKeyDown } from "@/lib/carousel";
 import { getPreferredScrollBehavior } from "@/lib/motion";
 
 export default function ProjectShowcase() {
@@ -17,9 +17,8 @@ export default function ProjectShowcase() {
   const [current, setCurrent] = useState(0);
 
   const update = () => {
-    const track = trackRef.current;
-    if (!track) return;
-    setCurrent(Math.round(track.scrollLeft / track.clientWidth));
+    const nextIndex = getScrollSlideIndex(trackRef.current, projects.length);
+    if (nextIndex !== null) setCurrent(nextIndex);
   };
 
   useEffect(() => {
