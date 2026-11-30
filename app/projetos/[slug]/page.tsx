@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import ProjectDetail from "@/components/ProjectDetail";
 import { getProject, projects } from "@/lib/data";
+import { siteConfig } from "@/lib/site";
 import { translations } from "@/lib/translations";
 
 type ProjectPageProps = {
@@ -61,8 +62,52 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   if (!project) notFound();
 
+  const text = translations.pt.projects[project.slug];
+  const projectPageUrl = `${siteConfig.siteUrl}/projetos/${project.slug}`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        name: text.title,
+        description: text.description,
+        applicationCategory: "WebApplication",
+        operatingSystem: "Web",
+        url: project.url,
+        image: `${siteConfig.siteUrl}${project.cover}`,
+        author: {
+          "@type": "Person",
+          name: siteConfig.name,
+          url: siteConfig.siteUrl,
+        },
+        keywords: project.techs.join(", "),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: siteConfig.siteUrl,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: text.title,
+            item: projectPageUrl,
+          },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="relative min-h-screen" style={{ backgroundColor: '#0A0C11' }}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Header />
       <main id="main-content" className="pb-20 pt-28">
         <ProjectDetail slug={project.slug} />
