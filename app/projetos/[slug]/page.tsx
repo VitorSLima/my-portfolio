@@ -34,9 +34,11 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
       canonical: `/projetos/${slug}`,
     },
     openGraph: {
-      title: `${text.title} | Vitor Lima`,
+      title: `${text.title} | ${siteConfig.name}`,
       description: text.description,
       type: "website",
+      locale: "pt_BR",
+      alternateLocale: ["en_US"],
       url: `/projetos/${slug}`,
       images: [
         {

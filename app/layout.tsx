@@ -65,7 +65,9 @@ export const metadata: Metadata = {
     description:
       "Engenheiro de Software com experiência em back-end e front-end e especialização em APIs RESTful.",
     type: "website",
-    siteName: "Vitor Lima",
+    locale: "pt_BR",
+    alternateLocale: ["en_US"],
+    siteName: siteConfig.name,
   },
   twitter: {
     card: "summary_large_image",

@@ -2,10 +2,12 @@ import type { MetadataRoute } from "next";
 import { projects } from "@/lib/data";
 import { siteConfig } from "@/lib/site";
 
+const LAST_MODIFIED = new Date("2026-11-30T08:45:00-04:00");
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const projectEntries: MetadataRoute.Sitemap = projects.map((project) => ({
     url: `${siteConfig.siteUrl}/projetos/${project.slug}`,
-    lastModified: new Date("2026-11-06T10:00:00-04:00"),
+    lastModified: LAST_MODIFIED,
     changeFrequency: "monthly",
     priority: 0.8,
   }));
@@ -13,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: siteConfig.siteUrl,
-      lastModified: new Date("2026-11-06T10:00:00-04:00"),
+      lastModified: LAST_MODIFIED,
       changeFrequency: "weekly",
       priority: 1.0,
     },
