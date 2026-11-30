@@ -18,14 +18,13 @@ This portfolio serves as my professional showcase, highlighting personal project
 
 - Responsive design optimized for all devices
 - Dark theme with modern UI/UX
-- Bilingual support (English/Portuguese) with accessible language switcher
-- Interactive project showcase with tabbed carousel, swipe gesture support, and preview frames
-- Custom 404 page with consistent theme styling and easy navigation
-- Accessible UI components with semantic markup, ARIA enhancements, and skip-to-content navigation
-- SEO-ready architecture with dynamic `sitemap.ts`, `robots.ts`, per-project OpenGraph and JSON-LD structured data
-- Quick email clipboard copy action with real-time feedback
+- Bilingual support (English/Portuguese) with accessible language switcher and localized 404 page
+- Interactive project showcase and image gallery carousel with tabbed controls, keyboard arrow navigation, swipe gestures, and slide counters
+- Accessible UI components with semantic markup, ARIA landmark/group labels, and skip-to-content navigation
+- SEO-ready architecture with dynamic `sitemap.ts`, `robots.ts`, per-project OpenGraph, and JSON-LD structured data for home and project pages
+- Quick email clipboard copy action with fallback support and real-time localized feedback
 - Progressive Web App (PWA) manifest and themed viewport metadata
-- Smooth scroll navigation with reduced-motion preferences support
+- Smooth scroll navigation respecting `prefers-reduced-motion` across CSS and programmatic scrolling
 - Optimized images with Next.js Image component
 - Clean component architecture
 
@@ -83,14 +82,13 @@ Este portfólio serve como minha vitrine profissional, destacando projetos pesso
 
 - Design responsivo otimizado para todos os dispositivos
 - Tema escuro com UI/UX moderna
-- Suporte bilíngue (Inglês/Português) com seletor de idioma acessível
-- Vitrine interativa de projetos com carrossel em abas, suporte a gestos de toque (swipe) e molduras de preview
-- Página de erro 404 personalizada alinhada ao estilo visual e navegação de retorno
-- Componentes acessíveis com marcação semântica, aprimoramentos ARIA e link para pular para o conteúdo
-- Arquitetura preparada para SEO com `sitemap.ts`, `robots.ts`, OpenGraph dinâmico por projeto e dados estruturados JSON-LD
-- Ação rápida de cópia de e-mail para a área de transferência com feedback em tempo real
+- Suporte bilíngue (Inglês/Português) com seletor de idioma acessível e página 404 localizada
+- Vitrine interativa de projetos e carrossel de imagens com abas, navegação por teclado, gestos de toque (swipe) e contador de slides
+- Componentes acessíveis com marcação semântica, rótulos ARIA para landmarks/grupos e link para pular para o conteúdo
+- Arquitetura preparada para SEO com `sitemap.ts`, `robots.ts`, OpenGraph por projeto e dados estruturados JSON-LD na home e nas páginas de projeto
+- Ação rápida de cópia de e-mail para a área de transferência com fallback e feedback localizado em tempo real
 - Manifesto para Progressive Web App (PWA) e metadados de viewport temáticos
-- Navegação com scroll suave respeitando preferências de movimento reduzido
+- Navegação com scroll suave respeitando `prefers-reduced-motion` no CSS e na rolagem programática
 - Imagens otimizadas com componente Next.js Image
 - Arquitetura de componentes limpa
 
