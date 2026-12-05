@@ -18,10 +18,11 @@ type ProjectDetailProps = {
 export default function ProjectDetail({ slug }: ProjectDetailProps) {
   const { t } = useLanguage();
   const project = getProject(slug);
-  const description = t.projects[slug].description;
+  const description = project ? t.projects[slug].description : "";
 
   // Descrição da aba no idioma escolhido
   useEffect(() => {
+    if (!description) return;
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
   }, [description]);
 

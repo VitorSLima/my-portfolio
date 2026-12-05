@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 
 import TechMarquee from "./TechMarquee";
 import { projects } from "@/lib/data";
@@ -139,10 +139,11 @@ export default function ProjectShowcase() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${t.project.viewSite} (${text.title})`}
-                    className="rounded-lg px-5 py-3 transition-opacity hover:opacity-90"
+                    className="inline-flex items-center gap-2 rounded-lg px-5 py-3 transition-opacity hover:opacity-90"
                     style={{ backgroundColor: '#4DA3F0', color: '#06121F' }}
                   >
                     {t.project.viewSite}
+                    <ExternalLink size={15} aria-hidden="true" />
                   </a>
                   {project.repo && (
                     <a
