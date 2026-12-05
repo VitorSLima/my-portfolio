@@ -21,8 +21,9 @@ export default function Header() {
   // Destaca no menu a seção que está na tela (só na home)
   useEffect(() => {
     if (pathname !== "/") return;
-    const sections = links
-      .map((link) => document.getElementById(link.href.replace("/#", "")))
+    const sectionIds = ["home", ...links.map((link) => link.href.replace("/#", ""))];
+    const sections = sectionIds
+      .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
     const observer = new IntersectionObserver(
       (entries) => {

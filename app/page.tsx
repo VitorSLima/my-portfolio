@@ -300,6 +300,9 @@ export default function Home() {
                         </>
                       )}
                     </button>
+                    <span role="status" aria-live="polite" className="sr-only">
+                      {copied ? t.contact.copiedEmailLabel : ""}
+                    </span>
                   </div>
                   <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4 text-base font-semibold">
                     <a
