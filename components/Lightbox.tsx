@@ -46,6 +46,7 @@ export default function Lightbox({
 
     if (isOpen && !dialog.open) dialog.showModal();
     if (!isOpen && dialog.open) dialog.close();
+    if (!isOpen) touchStartX.current = null;
 
     // O dialog não trava a rolagem da página sozinho
     document.body.style.overflow = isOpen ? "hidden" : "";
@@ -81,7 +82,12 @@ export default function Lightbox({
   return (
     <dialog
       ref={dialogRef}
-      onClose={onClose}
+      aria-modal="true"
+      aria-label={slide?.alt ?? closeLabel}
+      onClose={() => {
+        touchStartX.current = null;
+        onClose();
+      }}
       onKeyDown={(e) => {
         if (e.key === "ArrowLeft") go(-1);
         if (e.key === "ArrowRight") go(1);
@@ -93,6 +99,9 @@ export default function Lightbox({
           className="flex h-full w-full flex-col items-center justify-center gap-4 p-4 sm:p-8"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
+          onTouchCancel={() => {
+            touchStartX.current = null;
+          }}
           onClick={(e) => {
             // Clique fora da imagem e dos botões fecha
             if (e.target === e.currentTarget) onClose();
