@@ -26,15 +26,18 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   if (!project) return {};
 
   const text = translations.pt.projects[project.slug];
+  const pageTitle = `${text.title} | ${siteConfig.name}`;
 
   return {
-    title: `${text.title} | Vitor Lima`,
+    title: pageTitle,
     description: text.description,
+    keywords: project.techs,
+    authors: [{ name: siteConfig.name }],
     alternates: {
       canonical: `/projetos/${slug}`,
     },
     openGraph: {
-      title: `${text.title} | ${siteConfig.name}`,
+      title: pageTitle,
       description: text.description,
       type: "website",
       locale: "pt_BR",
@@ -51,7 +54,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
     },
     twitter: {
       card: "summary_large_image",
-      title: `${text.title} | Vitor Lima`,
+      title: pageTitle,
       description: text.description,
       images: [project.cover],
     },
