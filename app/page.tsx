@@ -10,6 +10,7 @@ import Header from "@/components/Header";
 import ProjectShowcase from "@/components/ProjectShowcase";
 import Reveal from "@/components/Reveal";
 import Section from "@/components/Section";
+import SectionHeading from "@/components/SectionHeading";
 import StatCard from "@/components/StatCard";
 import TechMarquee from "@/components/TechMarquee";
 import { cv, socials, techs } from "@/lib/data";
@@ -20,20 +21,6 @@ const EMAIL = siteConfig.email;
 
 const linkClass =
   "border-b pb-0.5 transition-colors hover:!border-[#4DA3F0] hover:!text-[#4DA3F0]";
-
-// Cabeçalho padrão das seções
-function SectionHeading({ label, title }: { label: string; title: string }) {
-  return (
-    <Reveal className="mb-14">
-      <p className="font-inconsolata mb-3.5 text-sm" style={{ color: '#4DA3F0' }}>
-        {label}
-      </p>
-      <h2 className="font-asap max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl" style={{ color: '#F2F4F8' }}>
-        {title}
-      </h2>
-    </Reveal>
-  );
-}
 
 export default function Home() {
   const { t, locale } = useLanguage();

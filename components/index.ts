@@ -12,3 +12,4 @@ export { default as Reveal } from "./Reveal";
 export { default as ApiCard } from "./ApiCard";
 export { default as Footer } from "./Footer";
 export { default as NotFoundContent } from "./NotFoundContent";
+export { default as SectionHeading } from "./SectionHeading";
