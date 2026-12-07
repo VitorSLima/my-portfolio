@@ -20,11 +20,12 @@ This portfolio serves as my professional showcase, highlighting personal project
 - Dark theme with modern UI/UX
 - Bilingual support (English/Portuguese) with accessible language switcher and localized 404 page
 - Interactive project showcase and image gallery carousel with tabbed controls, keyboard arrow navigation, swipe gestures, and slide counters
-- Accessible UI components with semantic markup, ARIA landmark/group labels, and skip-to-content navigation
-- SEO-ready architecture with dynamic `sitemap.ts`, `robots.ts`, per-project OpenGraph, and JSON-LD structured data for home and project pages
+- Accessible UI components with semantic markup, ARIA landmark/group labels, live-region clipboard feedback, and skip-to-content navigation
+- SEO-ready architecture with dynamic `sitemap.ts`, `robots.ts`, per-project OpenGraph/keywords, and JSON-LD structured data for home and project pages
 - Quick email clipboard copy action with fallback support and real-time localized feedback
 - Progressive Web App (PWA) manifest and themed viewport metadata
-- Smooth scroll navigation respecting `prefers-reduced-motion` across CSS and programmatic scrolling
+- Baseline HTTP security headers configured in `next.config.ts`
+- Smooth scroll navigation and scroll-reveal animations respecting `prefers-reduced-motion` across CSS and JavaScript
 - Optimized images with Next.js Image component
 - Clean component architecture
 
@@ -84,11 +85,12 @@ Este portfólio serve como minha vitrine profissional, destacando projetos pesso
 - Tema escuro com UI/UX moderna
 - Suporte bilíngue (Inglês/Português) com seletor de idioma acessível e página 404 localizada
 - Vitrine interativa de projetos e carrossel de imagens com abas, navegação por teclado, gestos de toque (swipe) e contador de slides
-- Componentes acessíveis com marcação semântica, rótulos ARIA para landmarks/grupos e link para pular para o conteúdo
-- Arquitetura preparada para SEO com `sitemap.ts`, `robots.ts`, OpenGraph por projeto e dados estruturados JSON-LD na home e nas páginas de projeto
+- Componentes acessíveis com marcação semântica, rótulos ARIA para landmarks/grupos, feedback via `aria-live` na cópia de e-mail e link para pular para o conteúdo
+- Arquitetura preparada para SEO com `sitemap.ts`, `robots.ts`, OpenGraph/palavras-chave por projeto e dados estruturados JSON-LD na home e nas páginas de projeto
 - Ação rápida de cópia de e-mail para a área de transferência com fallback e feedback localizado em tempo real
 - Manifesto para Progressive Web App (PWA) e metadados de viewport temáticos
-- Navegação com scroll suave respeitando `prefers-reduced-motion` no CSS e na rolagem programática
+- Cabeçalhos HTTP de segurança configurados no `next.config.ts`
+- Navegação com scroll suave e animações de entrada respeitando `prefers-reduced-motion` no CSS e no JavaScript
 - Imagens otimizadas com componente Next.js Image
 - Arquitetura de componentes limpa
 
