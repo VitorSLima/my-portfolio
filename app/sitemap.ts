@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { projects } from "@/lib/data";
 import { siteConfig } from "@/lib/site";
 
-const LAST_MODIFIED = new Date("2026-11-30T08:45:00-04:00");
+const LAST_MODIFIED = new Date("2026-12-07T09:00:00-04:00");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const projectEntries: MetadataRoute.Sitemap = projects.map((project) => ({

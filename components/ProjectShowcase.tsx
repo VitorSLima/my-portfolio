@@ -54,7 +54,7 @@ export default function ProjectShowcase() {
         aria-roledescription="carousel"
         className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus:outline-none focus-visible:ring-1 focus-visible:ring-[#4DA3F0]"
       >
-        {projects.map((project) => {
+        {projects.map((project, index) => {
           const text = t.projects[project.slug];
           const host = project.url.replace(/^https?:\/\//, "");
           const isOpen = Boolean(project.repo);
@@ -97,6 +97,7 @@ export default function ProjectShowcase() {
                       src={project.cover}
                       alt={text.title}
                       fill
+                      priority={index === 0}
                       sizes="(min-width: 1024px) 640px, 100vw"
                       className="object-cover object-top"
                     />
