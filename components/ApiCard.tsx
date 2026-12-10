@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 
+import { projects } from "@/lib/data";
 import { useLanguage } from "@/lib/LanguageContext";
 import { siteConfig } from "@/lib/site";
 
@@ -69,7 +70,7 @@ export default function ApiCard() {
         {"],\n  "}
         <span style={{ color: key }}>{`"${card.projectsKey}"`}</span>
         {": "}
-        <span style={{ color: str }}>3</span>
+        <span style={{ color: str }}>{projects.length}</span>
         {"\n}"}
       </pre>
     </div>

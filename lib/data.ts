@@ -74,6 +74,13 @@ export const techs: string[] = [
 // ==========================================
 export const projects: ProjectItem[] = [
   {
+    slug: "estudai",
+    cover: "/projects/estudai/cover.png",
+    url: "https://estudaiapp.pages.dev",
+    techs: ["React", "TypeScript", "Hono", "Cloudflare", "Gemini"],
+    screenshots: ["inicio", "cadernos", "caderno", "estudo", "questoes"],
+  },
+  {
     slug: "beautydesk",
     cover: "/projects/beautydesk/cover.png",
     url: "https://beautydesk-manager.vercel.app",
