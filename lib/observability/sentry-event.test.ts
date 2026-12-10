@@ -109,7 +109,7 @@ describe("achados do Sourcery (PR #2)", () => {
               frames: [
                 {
                   filename: "https://site.com/_next/static/chunks/a.js?email=joao@exemplo.com",
-                  abs_path: "https://site.com/_next/static/chunks/joao@exemplo.com.js",
+                  abs_path: "https://site.com/_next/static/chunks/b.js#joao@exemplo.com",
                   function: "tratar",
                   lineno: 10,
                   colno: 5,
@@ -136,6 +136,31 @@ describe("achados do Sourcery (PR #2)", () => {
     const [frame] = out.exception.values[0]!.stacktrace.frames;
     expect(frame).toMatchObject({ function: "tratar", lineno: 10, colno: 5, in_app: true });
     expect(out.exception.values[0]!.stacktrace.frames).toHaveLength(1);
+  });
+
+  it("frame mantém o caminho (inclusive segmentos com @) e tira query e fragmento", () => {
+    const out = scrub({
+      exception: {
+        values: [
+          {
+            type: "Error",
+            value: "x",
+            stacktrace: {
+              frames: [
+                {
+                  filename: "https://site/_next/static/chunks/node_modules_@sentry_core_abc.js?v=1",
+                  abs_path: "https://site/_next/static/chunks/node_modules_@better-auth_x.js#L10",
+                },
+              ],
+            },
+          },
+        ],
+      },
+    }) as { exception: { values: { stacktrace: { frames: Record<string, string>[] } }[] } };
+    expect(out.exception.values[0]!.stacktrace.frames[0]).toEqual({
+      filename: "https://site/_next/static/chunks/node_modules_@sentry_core_abc.js",
+      abs_path: "https://site/_next/static/chunks/node_modules_@better-auth_x.js",
+    });
   });
 
   it("contexto seguro profundo não devolve o objeto original", () => {
