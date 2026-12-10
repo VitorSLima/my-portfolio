@@ -37,7 +37,7 @@ const TOKEN_PATTERNS: readonly RegExp[] = [
   /\b(?:sk|rk|pk)_(?:live|test)_\w+\b/g, // chaves Stripe
   /\bwhsec_\w+\b/g,
   /\b\w+:\/\/[^\s:/]+:[^\s@]+@/g, // URL com senha
-  /[\p{L}\p{N}_.+%-]{1,64}(?:@|%40)[\p{L}\p{N}_-]{1,255}\.[\p{L}\p{N}_.-]{1,255}/giu, // e-mail (Unicode e %40)
+  /[\p{L}\p{N}_.+%-]{1,64}(?:@|%40)[\p{L}\p{N}-]{1,255}\.[\p{L}\p{N}_.-]{1,255}/giu, // e-mail (Unicode e %40)
 ];
 
 /** Padrões numéricos: casam também em ids longos (timestamps), então ficam fora dos ids de request/trace. */

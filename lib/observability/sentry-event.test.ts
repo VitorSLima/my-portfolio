@@ -138,6 +138,51 @@ describe("achados do Sourcery (PR #2)", () => {
     expect(out.exception.values[0]!.stacktrace.frames).toHaveLength(1);
   });
 
+  it("frame de script inline: e-mail no caminho da página é removido", () => {
+    const out = scrub({
+      exception: {
+        values: [
+          {
+            type: "Error",
+            value: "x",
+            stacktrace: {
+              frames: [
+                { filename: "https://site/convite/joao@exemplo.com" },
+                { filename: "https://site/p/joao%40exemplo.com" },
+              ],
+            },
+          },
+        ],
+      },
+    });
+    expect(JSON.stringify(out)).not.toMatch(/joao|exemplo/);
+  });
+
+  it("frame mantém o caminho (inclusive segmentos com @) e tira query e fragmento", () => {
+    const out = scrub({
+      exception: {
+        values: [
+          {
+            type: "Error",
+            value: "x",
+            stacktrace: {
+              frames: [
+                {
+                  filename: "https://site/_next/static/chunks/node_modules_@sentry_core_abc.js?v=1",
+                  abs_path: "https://site/_next/static/chunks/node_modules_@better-auth_x.js#L10",
+                },
+              ],
+            },
+          },
+        ],
+      },
+    }) as { exception: { values: { stacktrace: { frames: Record<string, string>[] } }[] } };
+    expect(out.exception.values[0]!.stacktrace.frames[0]).toEqual({
+      filename: "https://site/_next/static/chunks/node_modules_@sentry_core_abc.js",
+      abs_path: "https://site/_next/static/chunks/node_modules_@better-auth_x.js",
+    });
+  });
+
   it("contexto seguro profundo não devolve o objeto original", () => {
     let deep: Record<string, unknown> = { email: "joao@exemplo.com", cpf: "123.456.789-09" };
     for (let i = 0; i < 12; i++) deep = { n: deep };
