@@ -84,16 +84,11 @@ function dbMessages(original: unknown): { messages: string[]; code?: string } {
 /** Só campos técnicos do frame; vars, context_line, pre/post_context e o resto ficam de fora. */
 const FRAME_NUMBER_KEYS = ["lineno", "colno"] as const;
 
-/** Caminho de arquivo de código não é dado de pessoa (ex.: chunks de "@sentry"): só query e fragment saem. */
-function stripQueryAndHash(path: string): string {
-  return path.split(/[?#]/, 1)[0] ?? "";
-}
-
 function scrubFrame(frame: unknown): Obj | null {
   if (!isObj(frame)) return null;
   const out: Obj = {};
   for (const k of ["filename", "abs_path"]) {
-    if (typeof frame[k] === "string") out[k] = stripQueryAndHash(frame[k] as string);
+    if (typeof frame[k] === "string") out[k] = scrubUrl(frame[k] as string);
   }
   for (const k of ["function", "module"]) {
     if (typeof frame[k] === "string") out[k] = scrubString(frame[k] as string);

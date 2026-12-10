@@ -109,7 +109,7 @@ describe("achados do Sourcery (PR #2)", () => {
               frames: [
                 {
                   filename: "https://site.com/_next/static/chunks/a.js?email=joao@exemplo.com",
-                  abs_path: "https://site.com/_next/static/chunks/b.js#joao@exemplo.com",
+                  abs_path: "https://site.com/_next/static/chunks/joao@exemplo.com.js",
                   function: "tratar",
                   lineno: 10,
                   colno: 5,
@@ -136,6 +136,26 @@ describe("achados do Sourcery (PR #2)", () => {
     const [frame] = out.exception.values[0]!.stacktrace.frames;
     expect(frame).toMatchObject({ function: "tratar", lineno: 10, colno: 5, in_app: true });
     expect(out.exception.values[0]!.stacktrace.frames).toHaveLength(1);
+  });
+
+  it("frame de script inline: e-mail no caminho da página é removido", () => {
+    const out = scrub({
+      exception: {
+        values: [
+          {
+            type: "Error",
+            value: "x",
+            stacktrace: {
+              frames: [
+                { filename: "https://site/convite/joao@exemplo.com" },
+                { filename: "https://site/p/joao%40exemplo.com" },
+              ],
+            },
+          },
+        ],
+      },
+    });
+    expect(JSON.stringify(out)).not.toMatch(/joao|exemplo/);
   });
 
   it("frame mantém o caminho (inclusive segmentos com @) e tira query e fragmento", () => {
