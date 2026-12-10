@@ -158,6 +158,23 @@ describe("achados do Sourcery (PR #2)", () => {
     expect(JSON.stringify(out)).not.toMatch(/joao|exemplo/);
   });
 
+  it("frame: hash numérico de 13+ dígitos no nome do chunk fica intacto", () => {
+    const out = scrub({
+      exception: {
+        values: [
+          {
+            type: "Error",
+            value: "x",
+            stacktrace: { frames: [{ filename: "https://site/_next/static/chunks/a-1234567890123.js?v=1" }] },
+          },
+        ],
+      },
+    }) as { exception: { values: { stacktrace: { frames: Record<string, string>[] } }[] } };
+    expect(out.exception.values[0]!.stacktrace.frames[0]).toEqual({
+      filename: "https://site/_next/static/chunks/a-1234567890123.js",
+    });
+  });
+
   it("frame mantém o caminho (inclusive segmentos com @) e tira query e fragmento", () => {
     const out = scrub({
       exception: {

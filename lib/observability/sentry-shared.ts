@@ -84,11 +84,21 @@ function dbMessages(original: unknown): { messages: string[]; code?: string } {
 /** Só campos técnicos do frame; vars, context_line, pre/post_context e o resto ficam de fora. */
 const FRAME_NUMBER_KEYS = ["lineno", "colno"] as const;
 
+/**
+ * Caminho de frame: tira query e fragmento e mantém o resto (inclusive "@scope/pacote" de
+ * node_modules); e-mail e tokens ainda saem pelos regex. Sem os padrões numéricos: hashes de
+ * chunk ("a-1234567890123.js") não são telefone.
+ */
+function scrubFramePath(input: string): string {
+  const [path = ""] = input.split(/[?#]/, 1);
+  return scrubString(path, { numeric: false });
+}
+
 function scrubFrame(frame: unknown): Obj | null {
   if (!isObj(frame)) return null;
   const out: Obj = {};
   for (const k of ["filename", "abs_path"]) {
-    if (typeof frame[k] === "string") out[k] = scrubUrl(frame[k] as string);
+    if (typeof frame[k] === "string") out[k] = scrubFramePath(frame[k] as string);
   }
   for (const k of ["function", "module"]) {
     if (typeof frame[k] === "string") out[k] = scrubString(frame[k] as string);
