@@ -1,6 +1,6 @@
 export type Locale = "pt" | "en";
 
-export type ProjectSlug = "beautydesk" | "comandei" | "torcida-veste";
+export type ProjectSlug = "estudai" | "beautydesk" | "comandei" | "torcida-veste";
 
 export const translations = {
   pt: {
@@ -124,6 +124,34 @@ export const translations = {
     },
     // Projects
     projects: {
+      estudai: {
+        title: "EstudAI",
+        tagline: "Flashcards e questões gerados por IA a partir do seu material",
+        description:
+          "App de estudo com IA: o estudante envia PDF, fotos, prints ou slides, e a IA extrai o conteúdo e monta um caderno com flashcards de revisão espaçada e questões de múltipla escolha ou certo e errado. Front em React e API em Hono rodam juntos em um único Cloudflare Worker.",
+        features: [
+          "Upload de PDF, imagens, fotos (inclusive HEIC) e PPTX, com arrastar e colar print",
+          "Geração de flashcards e questões com o Google Gemini",
+          "Flashcards com revisão espaçada (FSRS)",
+          "Questões de múltipla escolha ou certo e errado, do fácil ao difícil",
+          "Login com Google e cota grátis de 10 gerações por mês",
+          "Cadernos salvos no próprio navegador (IndexedDB)",
+        ],
+        decisions: [
+          "Front (Vite + React) e API (Hono) servidos pelo mesmo Cloudflare Worker, com deploy automático pelo GitHub Actions.",
+          "Os cadernos ficam só no navegador; o servidor guarda apenas a conta (D1) e a contagem do mês.",
+          "A rota de geração checa sessão, cota por conta e limite por IP (Durable Object) antes de ler os arquivos, que são validados pelos magic bytes.",
+          "Cascata de modelos do Gemini: só passa ao próximo quando o atual está sobrecarregado (429 ou 503), e a vaga da cota volta quando a falha acontece antes da geração.",
+          "Content-Security-Policy sem unsafe-inline nem unsafe-eval, coberta por teste.",
+        ],
+        screenshots: {
+          inicio: "Novo caderno: upload de arquivos e opções de geração",
+          cadernos: "Lista de cadernos salvos, com os cards para revisar",
+          caderno: "Caderno com flashcards e questões gerados pela IA",
+          estudo: "Estudo de flashcards com revisão espaçada",
+          questoes: "Resolução de questões com gabarito comentado",
+        },
+      },
       beautydesk: {
         title: "BeautyDesk",
         tagline: "Agendamento online para negócios de beleza",
@@ -327,6 +355,34 @@ export const translations = {
     },
     // Projects
     projects: {
+      estudai: {
+        title: "EstudAI",
+        tagline: "AI-generated flashcards and quizzes from your study material",
+        description:
+          "AI study app: students upload PDFs, photos, screenshots or slides, and the AI extracts the content and builds a notebook with spaced-repetition flashcards and multiple-choice or true/false questions. The React front end and the Hono API run together on a single Cloudflare Worker.",
+        features: [
+          "Upload PDFs, images, photos (HEIC included) and PPTX, with drag and drop and pasted screenshots",
+          "Flashcard and question generation with Google Gemini",
+          "Flashcards with spaced repetition (FSRS)",
+          "Multiple-choice or true/false questions, from easy to hard",
+          "Google login and a free quota of 10 generations per month",
+          "Notebooks saved in the browser itself (IndexedDB)",
+        ],
+        decisions: [
+          "Front end (Vite + React) and API (Hono) served by the same Cloudflare Worker, with automatic deploys through GitHub Actions.",
+          "Notebooks live only in the browser; the server stores just the account (D1) and the monthly count.",
+          "The generation route checks the session, the account quota and a per-IP limit (Durable Object) before reading the files, which are validated by magic bytes.",
+          "Gemini model cascade: it only moves to the next model when the current one is overloaded (429 or 503), and the quota slot is refunded when the failure happens before generation.",
+          "Content-Security-Policy without unsafe-inline or unsafe-eval, covered by a test.",
+        ],
+        screenshots: {
+          inicio: "New notebook: file upload and generation options",
+          cadernos: "Saved notebooks list, with the cards due for review",
+          caderno: "Notebook with AI-generated flashcards and questions",
+          estudo: "Flashcard study with spaced repetition",
+          questoes: "Solving questions with commented answer key",
+        },
+      },
       beautydesk: {
         title: "BeautyDesk",
         tagline: "Online booking for beauty businesses",
