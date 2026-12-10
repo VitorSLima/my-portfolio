@@ -9,9 +9,9 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  // Import dinâmico: o SDK fica fora do First Load JS. Sem DSN o Sentry não foi iniciado
-  // e captureException não faz nada.
+  // Import dinâmico e só com DSN: sem DSN o SDK não é baixado e nada é capturado.
   useEffect(() => {
+    if (!process.env.NEXT_PUBLIC_SENTRY_DSN) return;
     void import("@sentry/nextjs").then((Sentry) => Sentry.captureException(error));
   }, [error]);
 

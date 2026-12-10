@@ -29,6 +29,4 @@ export default withSentryConfig(nextConfig, {
   telemetry: false,
   // Não serve .map publicamente depois do upload (segurança, seção 1).
   sourcemaps: { delete: true },
-  // Só erros: tira do bundle o código de tracing e os logs de debug do SDK.
-  bundleSizeOptimizations: { excludeTracing: true, excludeDebugStatements: true },
 });
