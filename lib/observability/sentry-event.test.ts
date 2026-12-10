@@ -158,6 +158,40 @@ describe("achados do Sourcery (PR #2)", () => {
     expect(JSON.stringify(out)).not.toMatch(/joao|exemplo/);
   });
 
+  it("frame: hash numérico de 13+ dígitos no nome do chunk fica intacto", () => {
+    const out = scrub({
+      exception: {
+        values: [
+          {
+            type: "Error",
+            value: "x",
+            stacktrace: { frames: [{ filename: "https://site/_next/static/chunks/a-1234567890123.js?v=1" }] },
+          },
+        ],
+      },
+    }) as { exception: { values: { stacktrace: { frames: Record<string, string>[] } }[] } };
+    expect(out.exception.values[0]!.stacktrace.frames[0]).toEqual({
+      filename: "https://site/_next/static/chunks/a-1234567890123.js",
+    });
+  });
+
+  it.each([
+    ["%2540 (duplo)", "https://site/u/joao%2540exemplo.com"],
+    ["%252540 (triplo)", "https://site/u/joao%252540exemplo.com"],
+    ["ponto codificado no domínio (%2E)", "https://site/u/joao@x%2Ecom"],
+    ["@ de largura total (U+FF20)", "https://site/u/joao\uFF20x.com"],
+    ["largura zero antes do @", "https://site/u/ma\u200bria@exemplo.com"],
+    ["CPF no caminho", "https://site/c/123.456.789-09"],
+    ["CPF no host", "https://123.456.789-09.site.com/a.js"],
+  ])("frame: %s vira :redacted", (_nome, filename) => {
+    const out = scrub({
+      exception: { values: [{ type: "Error", value: "x", stacktrace: { frames: [{ filename }] } }] },
+    }) as { exception: { values: { stacktrace: { frames: { filename: string }[] } }[] } };
+    const got = out.exception.values[0]!.stacktrace.frames[0]!.filename;
+    expect(got).toContain(":redacted");
+    expect(got).not.toMatch(/joao|ria@|exemplo|123\.456|789-09/);
+  });
+
   it("frame mantém o caminho (inclusive segmentos com @) e tira query e fragmento", () => {
     const out = scrub({
       exception: {

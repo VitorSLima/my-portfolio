@@ -88,7 +88,7 @@ function scrubFrame(frame: unknown): Obj | null {
   if (!isObj(frame)) return null;
   const out: Obj = {};
   for (const k of ["filename", "abs_path"]) {
-    if (typeof frame[k] === "string") out[k] = scrubUrl(frame[k] as string);
+    if (typeof frame[k] === "string") out[k] = scrubUrl(frame[k] as string, { hashSafe: true });
   }
   for (const k of ["function", "module"]) {
     if (typeof frame[k] === "string") out[k] = scrubString(frame[k] as string);
