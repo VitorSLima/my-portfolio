@@ -178,6 +178,8 @@ describe("achados do Sourcery (PR #2)", () => {
   it.each([
     ["%2540 (duplo)", "https://site/u/joao%2540exemplo.com"],
     ["%252540 (triplo)", "https://site/u/joao%252540exemplo.com"],
+    ["ponto codificado no domínio (%2E)", "https://site/u/joao@x%2Ecom"],
+    ["@ de largura total (U+FF20)", "https://site/u/joao\uFF20x.com"],
     ["largura zero antes do @", "https://site/u/ma\u200bria@exemplo.com"],
     ["CPF no caminho", "https://site/c/123.456.789-09"],
     ["CPF no host", "https://123.456.789-09.site.com/a.js"],

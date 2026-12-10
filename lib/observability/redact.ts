@@ -114,11 +114,22 @@ function decodeLoose(input: string): string {
   });
 }
 
+/**
+ * NFKC: ＠/﹫ (largura total) viram "@"; \p{Cf} tira largura zero. Cresce até ~18x, então a
+ * entrada é limitada antes.
+ */
+function normalizeSegment(input: string): string {
+  const bounded = input.length > MAX_SCRUB_LENGTH * 4 ? input.slice(0, MAX_SCRUB_LENGTH * 4) : input;
+  return bounded.normalize("NFKC").replace(/\p{Cf}/gu, "");
+}
+
 /** Decodifica até estabilizar (máx. 3 passadas) e testa o segmento em cada forma. */
 function hasPii(segment: string, hashSafe = false): boolean {
   let cur = segment;
   for (let i = 0; i < 4; i++) {
     if (scrubString(cur, { hashSafe }) !== cur) return true;
+    const norm = normalizeSegment(cur);
+    if (scrubString(norm, { hashSafe }) !== norm) return true;
     const next = decodeLoose(cur);
     if (next === cur) return false;
     cur = next;
