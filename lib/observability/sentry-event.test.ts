@@ -89,3 +89,76 @@ describe("DSN do Sentry", () => {
     for (const dsn of recusados) expect(isEuDsn(dsn), dsn).toBe(false);
   });
 });
+
+describe("achados do Sourcery (PR #2)", () => {
+  it("user.id passa por scrubString", () => {
+    const out = scrub({ user: { id: "joao@exemplo.com", email: "x@y.com" } }) as { user: { id: string } };
+    expect(JSON.stringify(out)).not.toContain("joao@exemplo.com");
+    expect(JSON.stringify(out)).not.toContain("x@y.com");
+    expect((scrub({ user: { id: "42" } }) as { user: unknown }).user).toEqual({ id: "42" });
+  });
+
+  it("stacktrace: vars, contexto de código e campos extras saem; filename sem query e sem PII", () => {
+    const event = {
+      exception: {
+        values: [
+          {
+            type: "Error",
+            value: "falha",
+            stacktrace: {
+              frames: [
+                {
+                  filename: "https://site.com/_next/static/chunks/a.js?email=joao@exemplo.com",
+                  abs_path: "https://site.com/_next/static/chunks/joao@exemplo.com.js",
+                  function: "tratar",
+                  lineno: 10,
+                  colno: 5,
+                  in_app: true,
+                  context_line: "const email = 'joao@exemplo.com'",
+                  pre_context: ["cpf = 123.456.789-09"],
+                  post_context: ["token = Bearer abc.def"],
+                  vars: { cpf: "123.456.789-09", nome: "Maria Silva" },
+                },
+                "lixo",
+              ],
+            },
+          },
+        ],
+      },
+    };
+    const out = scrub(event) as {
+      exception: { values: { stacktrace: { frames: Record<string, unknown>[] } }[] };
+    };
+    const json = JSON.stringify(out);
+    for (const secret of ["joao@exemplo.com", "123.456.789-09", "Maria Silva", "Bearer abc", "context_line", "vars"]) {
+      expect(json).not.toContain(secret);
+    }
+    const [frame] = out.exception.values[0]!.stacktrace.frames;
+    expect(frame).toMatchObject({ function: "tratar", lineno: 10, colno: 5, in_app: true });
+    expect(out.exception.values[0]!.stacktrace.frames).toHaveLength(1);
+  });
+
+  it("contexto seguro profundo não devolve o objeto original", () => {
+    let deep: Record<string, unknown> = { email: "joao@exemplo.com", cpf: "123.456.789-09" };
+    for (let i = 0; i < 12; i++) deep = { n: deep };
+    const out = scrub({ contexts: { os: { name: "iOS", deep } } });
+    expect(JSON.stringify(out)).not.toContain("joao@exemplo.com");
+    expect(JSON.stringify(out)).not.toContain("123.456.789-09");
+  });
+
+  it("host com CPF no subdomínio e path codificado várias vezes são limpos", () => {
+    const e1 = scrub({ request: { url: "https://123.456.789-09.exemplo.com/a" } }) as { request: { url: string } };
+    expect(e1.request.url).not.toContain("123.456.789-09");
+    let seg = "joao@exemplo.com";
+    for (let i = 0; i < 6; i++) seg = encodeURIComponent(seg);
+    const e2 = scrub({ request: { url: `https://site.com/${seg}` } }) as { request: { url: string } };
+    expect(e2.request.url).toBe("https://site.com/:redacted");
+  });
+
+  it("e-mail com acento e e-mail codificado (%40) na mensagem saem inteiros", () => {
+    const out = scrub({ message: "falha para joão@exemplo.com e maria%40exemplo.com e jose%2Bx%40exemplo.com" }) as {
+      message: string;
+    };
+    expect(out.message).not.toMatch(/jo|maria|jose|exemplo/);
+  });
+});

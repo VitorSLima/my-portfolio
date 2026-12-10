@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 
+import { captureError } from "@/lib/observability/sentry-client";
+
 export default function GlobalError({
   error,
   reset,
@@ -9,10 +11,9 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  // Import dinâmico e só com DSN: sem DSN o SDK não é baixado e nada é capturado.
+  // Espera o mesmo init do instrumentation-client; sem DSN da UE não baixa nada e não captura.
   useEffect(() => {
-    if (!process.env.NEXT_PUBLIC_SENTRY_DSN) return;
-    void import("@sentry/nextjs").then((Sentry) => Sentry.captureException(error));
+    void captureError(error);
   }, [error]);
 
   return (

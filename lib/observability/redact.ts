@@ -37,7 +37,7 @@ const TOKEN_PATTERNS: readonly RegExp[] = [
   /\b(?:sk|rk|pk)_(?:live|test)_\w+\b/g, // chaves Stripe
   /\bwhsec_\w+\b/g,
   /\b\w+:\/\/[^\s:/]+:[^\s@]+@/g, // URL com senha
-  /[\w.+-]{1,64}@[\w-]{1,255}\.[\w.-]{1,255}/g, // e-mail
+  /[\p{L}\p{N}_.+%-]{1,64}(?:@|%40)[\p{L}\p{N}_-]{1,255}\.[\p{L}\p{N}_.-]{1,255}/giu, // e-mail (Unicode e %40)
 ];
 
 /** Padrões numéricos: casam também em ids longos (timestamps), então ficam fora dos ids de request/trace. */
@@ -116,7 +116,8 @@ function hasPii(segment: string): boolean {
     if (next === cur) return false;
     cur = next;
   }
-  return false;
+  // Ainda codificado depois das passadas: não dá para provar que está limpo.
+  return /%[0-9a-fA-F]{2}/.test(cur);
 }
 
 /** Remove query e fragmento; segmentos de path com PII viram `:redacted`. */
@@ -130,7 +131,7 @@ export function scrubUrl(input: string): string {
   if (/^[a-z][a-z\d+.-]*:\/\//i.test(input)) {
     try {
       const url = new URL(input);
-      return `${url.protocol}//${url.host}${scrubPath(url.pathname)}`;
+      return `${url.protocol}//${hasPii(url.host) ? ":redacted" : url.host}${scrubPath(url.pathname)}`;
     } catch {
       // cai no tratamento genérico abaixo
     }
@@ -306,7 +307,9 @@ export function redact<T>(value: T): T {
 
 function walkValues(value: unknown, depth: number, budget: Budget): unknown {
   if (typeof value === "string") return scrubString(value);
-  if (!value || typeof value !== "object" || depth >= MAX_DEPTH) return value;
+  if (!value || typeof value !== "object") return value;
+  // Abaixo do limite não dá para limpar: troca a subárvore em vez de devolver o original.
+  if (depth >= MAX_DEPTH) return REDACTED;
   if (++budget.nodes > MAX_NODES) return TRUNCATED;
   if (Array.isArray(value)) return value.map((v) => walkValues(v, depth + 1, budget));
   const out: Record<string, unknown> = {};
