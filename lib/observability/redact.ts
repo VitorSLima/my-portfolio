@@ -49,6 +49,9 @@ const NUMERIC_PATTERNS: readonly RegExp[] = [
   /(?<!\d)(?:\+?55[\s.-]?)?\(?\d{2}\)?[\s.-]?(?:9[\s.-]?)?\d{4}[\s.-]?\d{4}\b/g, // telefone BR (hífen, espaço ou ponto; 9 solto)
 ];
 
+/** Cartão e telefone casam hash de chunk ("a-1234567890123.js"); CNPJ e CPF não. */
+const CHUNK_HASH_PATTERNS: readonly RegExp[] = NUMERIC_PATTERNS.slice(2);
+
 /** Strings maiores que isso são cortadas antes dos regex (custo previsível). */
 const MAX_SCRUB_LENGTH = 8_192;
 const TRUNCATED = "[truncated]";
@@ -83,13 +86,17 @@ function clip(input: string): string {
 /**
  * Aplica os regex de valor numa string solta (cortada em MAX_SCRUB_LENGTH).
  * `numeric: false` pula CPF, CNPJ, cartão e telefone: para ids de request/trace.
+ * `hashSafe` pula só cartão e telefone: para nomes de arquivo com hash numérico.
  */
-export function scrubString(input: string, opts: { numeric?: boolean } = {}): string {
+export function scrubString(input: string, opts: { numeric?: boolean; hashSafe?: boolean } = {}): string {
   let out = clip(input);
   out = eraseDbText(out);
   for (const re of TOKEN_PATTERNS) out = out.replace(re, REDACTED);
   if (opts.numeric !== false) {
-    for (const re of NUMERIC_PATTERNS) out = out.replace(re, REDACTED);
+    const numeric = opts.hashSafe
+      ? NUMERIC_PATTERNS.filter((re) => !CHUNK_HASH_PATTERNS.includes(re))
+      : NUMERIC_PATTERNS;
+    for (const re of numeric) out = out.replace(re, REDACTED);
   }
   return out;
 }
@@ -108,10 +115,10 @@ function decodeLoose(input: string): string {
 }
 
 /** Decodifica até estabilizar (máx. 3 passadas) e testa o segmento em cada forma. */
-function hasPii(segment: string): boolean {
+function hasPii(segment: string, hashSafe = false): boolean {
   let cur = segment;
   for (let i = 0; i < 4; i++) {
-    if (scrubString(cur) !== cur) return true;
+    if (scrubString(cur, { hashSafe }) !== cur) return true;
     const next = decodeLoose(cur);
     if (next === cur) return false;
     cur = next;
@@ -120,12 +127,16 @@ function hasPii(segment: string): boolean {
   return /%[0-9a-fA-F]{2}/.test(cur);
 }
 
-/** Remove query e fragmento; segmentos de path com PII viram `:redacted`. */
-export function scrubUrl(input: string): string {
+/**
+ * Remove query e fragmento; segmentos de path com PII viram `:redacted`.
+ * `hashSafe` (frames de stack): o path não trata hash numérico de chunk como cartão/telefone;
+ * o host segue com todos os padrões.
+ */
+export function scrubUrl(input: string, opts: { hashSafe?: boolean } = {}): string {
   const scrubPath = (path: string) =>
     path
       .split("/")
-      .map((seg) => (hasPii(seg) ? ":redacted" : seg))
+      .map((seg) => (hasPii(seg, opts.hashSafe) ? ":redacted" : seg))
       .join("/");
 
   if (/^[a-z][a-z\d+.-]*:\/\//i.test(input)) {

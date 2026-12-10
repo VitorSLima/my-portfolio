@@ -175,6 +175,21 @@ describe("achados do Sourcery (PR #2)", () => {
     });
   });
 
+  it.each([
+    ["%2540 (duplo)", "https://site/u/joao%2540exemplo.com"],
+    ["%252540 (triplo)", "https://site/u/joao%252540exemplo.com"],
+    ["largura zero antes do @", "https://site/u/ma\u200bria@exemplo.com"],
+    ["CPF no caminho", "https://site/c/123.456.789-09"],
+    ["CPF no host", "https://123.456.789-09.site.com/a.js"],
+  ])("frame: %s vira :redacted", (_nome, filename) => {
+    const out = scrub({
+      exception: { values: [{ type: "Error", value: "x", stacktrace: { frames: [{ filename }] } }] },
+    }) as { exception: { values: { stacktrace: { frames: { filename: string }[] } }[] } };
+    const got = out.exception.values[0]!.stacktrace.frames[0]!.filename;
+    expect(got).toContain(":redacted");
+    expect(got).not.toMatch(/joao|ria@|exemplo|123\.456|789-09/);
+  });
+
   it("frame mantém o caminho (inclusive segmentos com @) e tira query e fragmento", () => {
     const out = scrub({
       exception: {
