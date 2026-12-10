@@ -46,14 +46,19 @@ npm install
 # Run development server
 npm run dev
 
-# Run type check
+# Run type check and tests
 npm run typecheck
+npm test
 
 # Build for production
 npm run build
 ```
 
 Open [http://localhost:3000](http://localhost:3000) to view the portfolio.
+
+### Error monitoring (optional)
+
+Browser errors can be sent to Sentry (errors only: no tracing, logs, Replay or Feedback). It stays off, and the SDK is not even downloaded, unless `NEXT_PUBLIC_SENTRY_DSN` is set to an EU-region DSN (`*.ingest.de.sentry.io`). Personal data is scrubbed before sending (`lib/observability/`). See `.env.example`; `SENTRY_AUTH_TOKEN` is only for uploading source maps at build time.
 
 ## Contact
 
@@ -111,14 +116,19 @@ npm install
 # Executar servidor de desenvolvimento
 npm run dev
 
-# Checagem de tipos
+# Checagem de tipos e testes
 npm run typecheck
+npm test
 
 # Build para produção
 npm run build
 ```
 
 Abra [http://localhost:3000](http://localhost:3000) para visualizar o portfólio.
+
+### Monitoramento de erros (opcional)
+
+Os erros do navegador podem ir para o Sentry (só erros: sem tracing, logs, Replay ou Feedback). Fica desligado, e o SDK nem é baixado, a menos que `NEXT_PUBLIC_SENTRY_DSN` tenha um DSN da região UE (`*.ingest.de.sentry.io`). Dados pessoais são removidos antes do envio (`lib/observability/`). Veja o `.env.example`; o `SENTRY_AUTH_TOKEN` serve só para enviar source maps no build.
 
 ## Contato
 
