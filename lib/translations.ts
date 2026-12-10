@@ -139,7 +139,7 @@ export const translations = {
         ],
         decisions: [
           "Front (Vite + React) e API (Hono) servidos pelo mesmo Cloudflare Worker, com deploy automático pelo GitHub Actions.",
-          "Os cadernos ficam só no navegador; o servidor guarda apenas a conta (D1) e a contagem do mês.",
+          "Os cadernos ficam só no navegador; o servidor guarda a conta, a assinatura e a contagem do mês (D1).",
           "A rota de geração checa sessão, cota por conta e limite por IP (Durable Object) antes de ler os arquivos, que são validados pelos magic bytes.",
           "Cascata de modelos do Gemini: só passa ao próximo quando o atual está sobrecarregado (429 ou 503), e a vaga da cota volta quando a falha acontece antes da geração.",
           "Content-Security-Policy sem unsafe-inline nem unsafe-eval, coberta por teste.",
@@ -370,7 +370,7 @@ export const translations = {
         ],
         decisions: [
           "Front end (Vite + React) and API (Hono) served by the same Cloudflare Worker, with automatic deploys through GitHub Actions.",
-          "Notebooks live only in the browser; the server stores just the account (D1) and the monthly count.",
+          "Notebooks live only in the browser; the server stores the account, the subscription and the monthly count (D1).",
           "The generation route checks the session, the account quota and a per-IP limit (Durable Object) before reading the files, which are validated by magic bytes.",
           "Gemini model cascade: it only moves to the next model when the current one is overloaded (429 or 503), and the quota slot is refunded when the failure happens before generation.",
           "Content-Security-Policy without unsafe-inline or unsafe-eval, covered by a test.",
