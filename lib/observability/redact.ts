@@ -17,6 +17,7 @@ const BLOCKED_KEY_CONTAINS = [
   "medicamento", "alergia", "queixa", "convenio", "carteirinha", "observac",
   "prompt", "resposta", "answer", "conteudo",
   "clientip", "remoteip", "userip",
+  "logradouro", "complemento", "bairro", "remoteaddr",
 ] as const;
 
 /** Lista B: termos curtos, bloqueados só se a chave normalizada é IGUAL. */
@@ -25,6 +26,7 @@ const BLOCKED_KEY_EQUALS = [
   "content", "text", "notes", "notas", "user", "headers",
   "paciente", "cliente", "patient", "customer",
   "pacientes", "clientes", "patients", "customers",
+  "rua",
 ] as const;
 
 /**
@@ -37,7 +39,7 @@ const TOKEN_PATTERNS: readonly RegExp[] = [
   /\b(?:sk|rk|pk)_(?:live|test)_\w+\b/g, // chaves Stripe
   /\bwhsec_\w+\b/g,
   /\b\w+:\/\/[^\s:/]+:[^\s@]+@/g, // URL com senha
-  /[\p{L}\p{N}_.+%-]{1,64}(?:@|%40)[\p{L}\p{N}-]{1,255}\.[\p{L}\p{N}_.-]{1,255}/giu, // e-mail (Unicode e %40)
+  /[\p{L}\p{N}\p{M}._%+-]{1,64}(?:@|%40)[\p{L}\p{N}\p{M}-]{1,255}\.[\p{L}\p{N}\p{M}.-]{1,255}/gu, // e-mail (Unicode, com marcas combinantes, e %40)
 ];
 
 /**
