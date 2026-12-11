@@ -142,7 +142,8 @@ function clip(input: string): string {
  * `numeric: false` pula CPF, CNPJ, cartão e telefone: para ids de request/trace.
  */
 export function scrubString(input: string, opts: { numeric?: boolean } = {}): string {
-  let out = clip(input);
+  // NFC: acento decomposto (NFD) vira letra única, então os regex enxergam a mesma forma.
+  let out = clip(input).normalize("NFC");
   out = eraseDbText(out);
   for (const re of TOKEN_PATTERNS) out = out.replace(re, REDACTED);
   out = scrubKeyed(out);
@@ -165,6 +166,8 @@ function decodeLoose(input: string): string {
   });
 }
 
+/** Caracteres de formatação invisíveis (U+200B, U+FEFF, soft hyphen…): não contam para casar PII. */
+const CONTROL_FORMAT = /\p{Cf}/gu;
 /** Versão de pacote colada ao nome (`core@1.7.30`, `@1.0.0-beta.1`): só dígitos e pontos depois do "@". */
 const PACKAGE_VERSION = /@\d+(?:\.\d+)+(?:-[\w.]+)?(?![\p{L}\p{N}])/gu;
 /** Epoch em ms colado ao nome (`a-1700000000000.js`): 13 dígitos começando com 1. Telefone com DDI 55 e cartão de 13 (4…) seguem redigidos. */
@@ -177,13 +180,22 @@ const EPOCH_MS = /(?<!\d)1\d{12}(?!\d)/g;
  * `node_modules_…`), onde `nome@versão` não é e-mail. Fora disso vale a regra normal.
  */
 function hasPii(segment: string, frame = false, pkg = false): boolean {
+  const neutralize = (text: string) => {
+    let out = text;
+    if (pkg) out = out.replace(PACKAGE_VERSION, "@v");
+    if (frame) out = out.replace(EPOCH_MS, "0");
+    return out;
+  };
+  // Forma dobrada: NFKC (＠ largo vira @) sem caracteres de formatação (\p{Cf}, ex.: U+200B no meio do e-mail).
+  // Entrada limitada para o custo da normalização não crescer com segmento gigante.
+  const fold = (text: string) => text.slice(0, 4 * MAX_SCRUB_LENGTH).normalize("NFKC").replace(CONTROL_FORMAT, "");
   let cur = segment;
   for (let i = 0; i < 4; i++) {
-    let probe = cur;
-    if (pkg) probe = probe.replace(PACKAGE_VERSION, "@v");
-    if (frame) probe = probe.replace(EPOCH_MS, "0");
+    const probe = neutralize(cur);
     // scrubString devolve NFC: compara com a forma NFC para texto NFD limpo não virar falso positivo.
     if (scrubString(probe) !== probe.normalize("NFC")) return true;
+    const folded = neutralize(fold(cur));
+    if (scrubString(folded) !== folded) return true;
     const next = decodeLoose(cur);
     if (next === cur) return false;
     cur = next;
