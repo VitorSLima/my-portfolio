@@ -17,6 +17,7 @@ const BLOCKED_KEY_CONTAINS = [
   "medicamento", "alergia", "queixa", "convenio", "carteirinha", "observac",
   "prompt", "resposta", "answer", "conteudo",
   "clientip", "remoteip", "userip",
+  "logradouro", "complemento", "bairro", "remoteaddr",
 ] as const;
 
 /** Lista B: termos curtos, bloqueados só se a chave normalizada é IGUAL. */
@@ -25,6 +26,7 @@ const BLOCKED_KEY_EQUALS = [
   "content", "text", "notes", "notas", "user", "headers",
   "paciente", "cliente", "patient", "customer",
   "pacientes", "clientes", "patients", "customers",
+  "rua",
 ] as const;
 
 /**
@@ -37,8 +39,65 @@ const TOKEN_PATTERNS: readonly RegExp[] = [
   /\b(?:sk|rk|pk)_(?:live|test)_\w+\b/g, // chaves Stripe
   /\bwhsec_\w+\b/g,
   /\b\w+:\/\/[^\s:/]+:[^\s@]+@/g, // URL com senha
-  /[\p{L}\p{N}_.+%-]{1,64}(?:@|%40)[\p{L}\p{N}-]{1,255}\.[\p{L}\p{N}_.-]{1,255}/giu, // e-mail (Unicode e %40)
+  /[\p{L}\p{N}\p{M}._%+-]{1,64}(?:@|%40)[\p{L}\p{N}\p{M}-]{1,255}\.[\p{L}\p{N}\p{M}.-]{1,255}/gu, // e-mail (Unicode, com marcas combinantes, e %40)
 ];
+
+/**
+ * "senha=abc", "token: xyz", "Authorization: Basic ...", "cookie: session=..." em texto livre:
+ * mantém o nome e o separador, troca só o valor. Sem \b à esquerda (pega access_token=, authToken=).
+ * Todos os nomes aceitam "=" e ":", com ou sem aspas na chave (também escapadas: JSON dentro de string).
+ * O nome precisa vir colado no separador, então "token expirado", "token_type=" e "Tokens: 3" ficam.
+ * Valor:
+ *  - com aspas (" ' ou \" escapada, em qualquer nível de escape): até a aspa de fechamento do mesmo
+ *    nível, qualquer que seja o tamanho, espaços ou separadores dentro;
+ *  - sem aspas: SEMPRE até o fim da linha ("\n"; "\r" solto não encerra: o resto da linha é valor), sem
+ *    parar em espaço, & , ; (senha pode ter qualquer um deles). Aspa aberta sem fechamento cai aqui.
+ * Linear: o texto já vem cortado em MAX_SCRUB_LENGTH. Idempotente: "[redacted]" vira "[redacted]".
+ */
+const KEYED_SECRET =
+  /(?:senha|password|passwd|pwd|token|secret|api[_-]?key|authorization|cookies?|session(?:[_-]?id)?)(?:\\*["'])?[ \t]*[=:][ \t]*/gi;
+const OPEN_QUOTE = /\\*["']/y;
+const UNTIL_EOL = /[^\n]*/y;
+
+/** Fim do valor entre aspas: a aspa `quote` precedida por `n` barras (n=0: aspa comum, barras em par). */
+function closingQuote(input: string, quote: string, from: number, n: number): number {
+  for (let j = input.indexOf(quote, from); j !== -1; j = input.indexOf(quote, j + 1)) {
+    let run = 0;
+    while (run < j - from && input[j - 1 - run] === "\\") run++;
+    if (n === 0 ? run % 2 === 0 : run === n) return j - n;
+  }
+  return -1;
+}
+
+function scrubKeyed(input: string): string {
+  let out = "";
+  let last = 0;
+  KEYED_SECRET.lastIndex = 0;
+  for (let m = KEYED_SECRET.exec(input); m; m = KEYED_SECRET.exec(input)) {
+    const valueStart = KEYED_SECRET.lastIndex;
+    let from = valueStart;
+    let to = -1;
+    OPEN_QUOTE.lastIndex = valueStart;
+    const open = OPEN_QUOTE.exec(input);
+    if (open) {
+      const quote = open[0].slice(-1);
+      from = valueStart + open[0].length;
+      to = closingQuote(input, quote, from, open[0].length - 1);
+      if (to === -1) from = valueStart; // sem fechamento: regra sem aspas, incluindo a aspa
+    }
+    if (to === -1) {
+      UNTIL_EOL.lastIndex = from;
+      to = from + (UNTIL_EOL.exec(input)?.[0].length ?? 0);
+      if (input[to - 1] === "\r" && input[to] === "\n") to--; // CRLF: o \r do fim de linha não é valor
+    }
+    if (to > from) {
+      out += input.slice(last, from) + REDACTED;
+      last = to;
+    }
+    KEYED_SECRET.lastIndex = Math.max(to, valueStart);
+  }
+  return out + input.slice(last);
+}
 
 /** Padrões numéricos: casam também em ids longos (timestamps), então ficam fora dos ids de request/trace. */
 const NUMERIC_PATTERNS: readonly RegExp[] = [
@@ -48,9 +107,6 @@ const NUMERIC_PATTERNS: readonly RegExp[] = [
   /\b\d{4}(?::\d{4}){3}\b/g, // cartão com ":" (só em grupos de 4: hora 14:30:45 não casa)
   /(?<!\d)(?:\+?55[\s.-]?)?\(?\d{2}\)?[\s.-]?(?:9[\s.-]?)?\d{4}[\s.-]?\d{4}\b/g, // telefone BR (hífen, espaço ou ponto; 9 solto)
 ];
-
-/** Cartão e telefone casam hash de chunk ("a-1234567890123.js"); CNPJ e CPF não. */
-const CHUNK_HASH_PATTERNS: readonly RegExp[] = NUMERIC_PATTERNS.slice(2);
 
 /** Strings maiores que isso são cortadas antes dos regex (custo previsível). */
 const MAX_SCRUB_LENGTH = 8_192;
@@ -86,17 +142,15 @@ function clip(input: string): string {
 /**
  * Aplica os regex de valor numa string solta (cortada em MAX_SCRUB_LENGTH).
  * `numeric: false` pula CPF, CNPJ, cartão e telefone: para ids de request/trace.
- * `hashSafe` pula só cartão e telefone: para nomes de arquivo com hash numérico.
  */
-export function scrubString(input: string, opts: { numeric?: boolean; hashSafe?: boolean } = {}): string {
-  let out = clip(input);
+export function scrubString(input: string, opts: { numeric?: boolean } = {}): string {
+  // NFC: acento decomposto (NFD) vira letra única, então os regex enxergam a mesma forma.
+  let out = clip(input).normalize("NFC");
   out = eraseDbText(out);
   for (const re of TOKEN_PATTERNS) out = out.replace(re, REDACTED);
+  out = scrubKeyed(out);
   if (opts.numeric !== false) {
-    const numeric = opts.hashSafe
-      ? NUMERIC_PATTERNS.filter((re) => !CHUNK_HASH_PATTERNS.includes(re))
-      : NUMERIC_PATTERNS;
-    for (const re of numeric) out = out.replace(re, REDACTED);
+    for (const re of NUMERIC_PATTERNS) out = out.replace(re, REDACTED);
   }
   return out;
 }
@@ -114,22 +168,36 @@ function decodeLoose(input: string): string {
   });
 }
 
-/**
- * NFKC: ＠/﹫ (largura total) viram "@"; \p{Cf} tira largura zero. Cresce até ~18x, então a
- * entrada é limitada antes.
- */
-function normalizeSegment(input: string): string {
-  const bounded = input.length > MAX_SCRUB_LENGTH * 4 ? input.slice(0, MAX_SCRUB_LENGTH * 4) : input;
-  return bounded.normalize("NFKC").replace(/\p{Cf}/gu, "");
-}
+/** Caracteres de formatação invisíveis (U+200B, U+FEFF, soft hyphen…): não contam para casar PII. */
+const CONTROL_FORMAT = /\p{Cf}/gu;
+/** Versão de pacote colada ao nome (`core@1.7.30`, `@1.0.0-beta.1`): só dígitos e pontos depois do "@". */
+const PACKAGE_VERSION = /@\d+(?:\.\d+)+(?:-[\w.]+)?(?![\p{L}\p{N}])/gu;
+/** Epoch em ms colado ao nome (`a-1700000000000.js`): 13 dígitos começando com 1. Telefone com DDI 55 e cartão de 13 (4…) seguem redigidos. */
+const EPOCH_MS = /(?<!\d)1\d{12}(?!\d)/g;
 
-/** Decodifica até estabilizar (máx. 3 passadas) e testa o segmento em cada forma. */
-function hasPii(segment: string, hashSafe = false): boolean {
+/**
+ * Decodifica até estabilizar (máx. 3 passadas) e testa o segmento em cada forma.
+ * `frame`: caminho de módulo de frame de stack, onde o hash/epoch de 13 dígitos não é PII.
+ * `pkg`: segmento em contexto de pacote (logo depois de `node_modules/` ou `.pnpm/`, ou chunk
+ * `node_modules_…`), onde `nome@versão` não é e-mail. Fora disso vale a regra normal.
+ */
+function hasPii(segment: string, frame = false, pkg = false): boolean {
+  const neutralize = (text: string) => {
+    let out = text;
+    if (pkg) out = out.replace(PACKAGE_VERSION, "@v");
+    if (frame) out = out.replace(EPOCH_MS, "0");
+    return out;
+  };
+  // Forma dobrada: NFKC (＠ largo vira @) sem caracteres de formatação (\p{Cf}, ex.: U+200B no meio do e-mail).
+  // Entrada limitada para o custo da normalização não crescer com segmento gigante.
+  const fold = (text: string) => text.slice(0, 4 * MAX_SCRUB_LENGTH).normalize("NFKC").replace(CONTROL_FORMAT, "");
   let cur = segment;
   for (let i = 0; i < 4; i++) {
-    if (scrubString(cur, { hashSafe }) !== cur) return true;
-    const norm = normalizeSegment(cur);
-    if (scrubString(norm, { hashSafe }) !== norm) return true;
+    const probe = neutralize(cur);
+    // scrubString devolve NFC: compara com a forma NFC para texto NFD limpo não virar falso positivo.
+    if (scrubString(probe) !== probe.normalize("NFC")) return true;
+    const folded = neutralize(fold(cur));
+    if (scrubString(folded) !== folded) return true;
     const next = decodeLoose(cur);
     if (next === cur) return false;
     cur = next;
@@ -140,15 +208,22 @@ function hasPii(segment: string, hashSafe = false): boolean {
 
 /**
  * Remove query e fragmento; segmentos de path com PII viram `:redacted`.
- * `hashSafe` (frames de stack): o path não trata hash numérico de chunk como cartão/telefone;
- * o host segue com todos os padrões.
+ * `packages: true` (caminho de arquivo em frame de stack): epoch de 13 dígitos fica, e
+ * `nome@versão` fica em contexto de pacote (depois de `node_modules/`/`.pnpm/` ou em `node_modules_`).
  */
-export function scrubUrl(input: string, opts: { hashSafe?: boolean } = {}): string {
-  const scrubPath = (path: string) =>
-    path
+export function scrubUrl(input: string, opts: { packages?: boolean } = {}): string {
+  const frame = opts.packages === true;
+  const scrubPath = (path: string) => {
+    let prev = "";
+    return path
       .split("/")
-      .map((seg) => (hasPii(seg, opts.hashSafe) ? ":redacted" : seg))
+      .map((seg) => {
+        const pkg = frame && (prev === "node_modules" || prev === ".pnpm" || seg.includes("node_modules_"));
+        prev = seg;
+        return hasPii(seg, frame, pkg) ? ":redacted" : seg;
+      })
       .join("/");
+  };
 
   if (/^[a-z][a-z\d+.-]*:\/\//i.test(input)) {
     try {

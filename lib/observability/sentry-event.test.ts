@@ -241,3 +241,10 @@ describe("achados do Sourcery (PR #2)", () => {
     expect(out.message).not.toMatch(/jo|maria|jose|exemplo/);
   });
 });
+
+describe("e-mail com marcas combinantes (Segurança, PR #6)", () => {
+  it.each(["jon̈as@exemplo.com", "joao@ex͓ample.com"])("%s sai inteiro da mensagem", (email) => {
+    const out = scrub({ message: `falha para ${email} no envio` }) as { message: string };
+    expect(out.message).toBe("falha para [redacted] no envio");
+  });
+});
